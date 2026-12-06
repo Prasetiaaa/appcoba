@@ -93,7 +93,7 @@ private fun isValidInstagramUrl(raw: String): Boolean {
 }
 
 private fun extractFirstUrl(text: String): String {
-    val regex = Regex("https?://\S+")
+    val regex = Regex("https?://\\S+")
     return regex.find(text)?.value?.trim() ?: text.trim()
 }
 
