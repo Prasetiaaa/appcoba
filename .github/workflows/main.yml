@@ -1,0 +1,47 @@
+name: Build InstaSaver APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            PROJECT_DIR="."
+          elif [ -f "InstaSaverAndroid/settings.gradle.kts" ]; then
+            PROJECT_DIR="InstaSaverAndroid"
+          else
+            echo "File proyek Android tidak ditemukan. Isi repo:"
+            ls -la
+            exit 1
+          fi
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "${GITHUB_WORKSPACE}/InstaSaver-Indonesia.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InstaSaver-APK
+          path: InstaSaver-Indonesia.apk
+          retention-days: 30
